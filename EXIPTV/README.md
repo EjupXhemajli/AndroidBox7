@@ -1,0 +1,66 @@
+# EXIPTV
+
+Nativer Android-IPTV-Player (Kotlin, Jetpack Compose, spaeter Media3) mit
+automatischer Geraeteerkennung und adaptiver Bedienung fuer Smartphone, Tablet,
+Android TV, Google TV, Fire TV, TV-Boxen und Chromebooks.
+
+**Projektstand: Phase 1** -- kompilierbares Multi-Modul-Grundgeruest mit dem
+Schwerpunkt aus Kapitel 5 des Master-Prompts (Geraeteerkennung und adaptive Shells).
+
+## Enthalten (Phase 1)
+
+- `DeviceCapabilityManager`: Erkennung ueber reale Geraetefaehigkeiten
+  (UiModeManager, Leanback/Fire-TV/Google-TV/ARC-Systemfeatures, registrierte
+  InputDevices, ActivityManager, MediaCodecList). Reagiert zur Laufzeit auf
+  An-/Abstecken von Fernbedienung, Tastatur, Maus und Gamepad.
+- `UiModeResolver` + `PerformanceClassifier` als **reine, unit-getestete Logik**
+  (19 Tests, ohne Emulator lauffaehig).
+- Drei adaptive Shells: **TV** (D-Pad, sichtbarer Fokus, Overscan-Abstaende,
+  Zurueck -> Startseite), **Smartphone** (Bottom Navigation),
+  **Large/Hybrid** (Navigation Rail fuer Tablet, Foldable, Desktop, Hybrid).
+- `InputModeController`: verfolgt die zuletzt aktive Eingabemethode
+  (Touch/D-Pad/Tastatur/Maus/Gamepad) ueber die Activity-Dispatch-Ebene.
+- Einstellungen -> **Geraet und Bedienung**: zeigt das erkannte Profil
+  (inkl. HEVC/AV1/VP9-Hardwaredecoder, PiP, Google Play Services) und erlaubt
+  die manuelle Ueberschreibung des Oberflaechenmodus (persistiert via DataStore).
+- Fire-TV-tauglich: keine GMS-Abhaengigkeit, Leanback- und Touch-Features optional.
+
+## Build (ausschliesslich GitHub Actions)
+
+1. Repository-Inhalt committen und pushen (siehe unten).
+2. Der Workflow `.github/workflows/android-ci.yml` startet automatisch.
+3. Artefakt **EXIPTV-debug-apk** unter "Actions -> Lauf -> Artifacts" herunterladen.
+
+### In ein GitHub-Repository bringen
+
+```bash
+git init
+git add -A
+git commit -m "EXIPTV 3.0.0 - Phase 1: Grundgeruest mit Geraeteerkennung"
+git branch -M main
+git remote add origin https://github.com/<BENUTZER>/<REPO>.git
+git push -u origin main --force
+```
+
+Wichtig bei Browser-Upload statt git: Der Ordner `.github` (fuehrender Punkt)
+wird beim Drag-and-Drop unter Windows haeufig uebersprungen -- danach im
+GitHub-Webeditor pruefen, dass `.github/workflows/android-ci.yml` vorhanden ist.
+Der Workflow setzt `chmod +x gradlew` selbst, ein verlorenes Executable-Bit ist
+daher unkritisch.
+
+## Struktur
+
+```text
+app                  Shells (TV/Touch/Large), Navigation, ViewModel, Manifest
+core/model           Datenmodelle + reine Entscheidungslogik (JVM, unit-getestet)
+core/device          Android-Geraeteerkennung, InputModeController, DataStore
+core/designsystem    Theme und Markenfarben
+docs                 Architekturentscheidungen (ADR)
+```
+
+## Naechste Phasen (Master-Plan)
+
+- Phase 2: Quellen (M3U/Xtream/XMLTV), Room-Datenbank, Import
+- Phase 3: Basisplayer (Media3, Streamerkennung, Fehlerbehandlung)
+- Phase 4: Live-TV, EPG, TV-Feinschliff mit Compose for TV (bereits gepinnt)
+- Phase 5 ff.: Stabilisierung, VOD, Timeshift/DVR, Sicherheit, Release
