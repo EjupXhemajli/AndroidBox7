@@ -4,7 +4,7 @@ Nativer Android-IPTV-Player (Kotlin, Jetpack Compose, spaeter Media3) mit
 automatischer Geraeteerkennung und adaptiver Bedienung fuer Smartphone, Tablet,
 Android TV, Google TV, Fire TV, TV-Boxen und Chromebooks.
 
-**Projektstand: Phase 1** -- kompilierbares Multi-Modul-Grundgeruest mit dem
+**Projektstand: Phase 2** -- kompilierbares Multi-Modul-Grundgeruest mit dem
 Schwerpunkt aus Kapitel 5 des Master-Prompts (Geraeteerkennung und adaptive Shells).
 
 ## Enthalten (Phase 1)
@@ -58,9 +58,27 @@ core/designsystem    Theme und Markenfarben
 docs                 Architekturentscheidungen (ADR)
 ```
 
+## Enthalten (Phase 2)
+
+- `core:source` (reines JVM-Modul, 21 Unit-Tests): toleranter M3U-Parser
+  (url-tvg/x-tvg-url, #EXTGRP, tvg-chno, BOM/CRLF, EXTVLCOPT/KODIPROP werden
+  uebersprungen, Deduplizierung), Xtream-Erkennung aus get.php-/player_api-Links
+  inkl. prozentkodierter Zugangsdaten, robuste player_api-Auswertung
+  (Zahlen als String ODER Number), HTTP-Fetcher mit Timeout und Groessenlimit.
+- `core:data`: Room-Datenbank (Quellen + Sender, ON DELETE CASCADE),
+  `SourceRepository` mit vollstaendiger Importpipeline und Statusverwaltung.
+  Eingefuegter M3U-Text wird als interne Datei gespeichert (SQLite-Cursor-Limit).
+- Quellen-Verwaltung in der App: vier Eingabewege (URL mit Xtream-Autoerkennung,
+  Xtream-Zugangsdaten mit Anmeldepruefung, Text einfuegen, Datei via
+  Systemdateiauswahl mit dauerhafter Berechtigung). Status, Senderanzahl,
+  Fehleranzeige, Aktualisieren und Loeschen je Quelle.
+- Live-Senderliste nach Gruppen, per Touch und D-Pad bedienbar (Fokusrahmen).
+- Die EPG-URL (url-tvg bzw. xmltv.php) wird bereits je Quelle gespeichert und
+  in Phase 4 (EPG) ausgewertet.
+
 ## Naechste Phasen (Master-Plan)
 
-- Phase 2: Quellen (M3U/Xtream/XMLTV), Room-Datenbank, Import
-- Phase 3: Basisplayer (Media3, Streamerkennung, Fehlerbehandlung)
+- Phase 3: Basisplayer (Media3, Streamerkennung, Fehlerbehandlung),
+  eigener Dateibrowser fuer TV-Geraete ohne Systemdateiauswahl
 - Phase 4: Live-TV, EPG, TV-Feinschliff mit Compose for TV (bereits gepinnt)
 - Phase 5 ff.: Stabilisierung, VOD, Timeshift/DVR, Sicherheit, Release

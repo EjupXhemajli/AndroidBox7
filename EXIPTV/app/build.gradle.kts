@@ -16,8 +16,8 @@ android {
         applicationId = "com.exiptv.app"
         minSdk = 23
         targetSdk = 35
-        versionCode = 1
-        versionName = "3.0.0"
+        versionCode = 2
+        versionName = "3.1.0"
     }
 
     buildTypes {
@@ -56,6 +56,8 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:device"))
     implementation(project(":core:designsystem"))
+    implementation(project(":core:source"))
+    implementation(project(":core:data"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

@@ -1,6 +1,7 @@
 package com.exiptv.app.ui
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Settings
@@ -23,6 +24,7 @@ data class TouchDestination(
 val touchDestinations = listOf(
     TouchDestination(route = "home", label = "Start", icon = Icons.Filled.Home),
     TouchDestination(route = "live", label = "Live-TV", icon = Icons.Filled.PlayArrow),
+    TouchDestination(route = "sources", label = "Quellen", icon = Icons.AutoMirrored.Filled.List),
     TouchDestination(route = "settings", label = "Einstellungen", icon = Icons.Filled.Settings),
 )
 
@@ -41,7 +43,8 @@ fun AppNavHost(
         modifier = modifier,
     ) {
         composable("home") { PlaceholderScreen("Startseite") }
-        composable("live") { PlaceholderScreen("Live-TV") }
+        composable("live") { ChannelListScreen() }
+        composable("sources") { SourcesScreen() }
         composable("settings") { DeviceInfoScreen(state, activeInput, resolvedMode, actions) }
     }
 }

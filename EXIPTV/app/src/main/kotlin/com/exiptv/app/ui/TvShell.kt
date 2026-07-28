@@ -38,6 +38,7 @@ enum class TvDestination(val label: String) {
     EPG("TV-Guide"),
     MOVIES("Filme"),
     SERIES("Serien"),
+    SOURCES("Quellen"),
     SETTINGS("Einstellungen"),
 }
 
@@ -93,6 +94,12 @@ fun TvShell(
                 .padding(horizontal = 48.dp, vertical = 32.dp),
         ) {
             when (selected) {
+                TvDestination.LIVE ->
+                    ChannelListScreen()
+
+                TvDestination.SOURCES ->
+                    SourcesScreen()
+
                 TvDestination.SETTINGS ->
                     DeviceInfoScreen(state, activeInput, resolvedMode, actions)
 
