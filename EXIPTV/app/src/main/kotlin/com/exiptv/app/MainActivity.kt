@@ -12,6 +12,7 @@ import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import com.exiptv.core.designsystem.ExIptvTheme
 import com.exiptv.core.model.InputModeController
 import com.exiptv.core.model.WindowWidthClass
+import com.exiptv.core.player.PlayerController
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -20,6 +21,9 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var inputModeController: InputModeController
+
+    @Inject
+    lateinit var playerController: PlayerController
 
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -37,6 +41,15 @@ class MainActivity : ComponentActivity() {
                 ExIptvApp(windowWidth = windowWidth)
             }
         }
+    }
+
+    override fun onDestroy() {
+        // Nur beim echten Beenden freigeben -- Konfigurationswechsel werden ohne
+        // Neustart behandelt (configChanges), der Stream bleibt dabei erhalten.
+        if (isFinishing && ::playerController.isInitialized) {
+            playerController.release()
+        }
+        super.onDestroy()
     }
 
     // ------- Laufzeiterkennung der zuletzt aktiv verwendeten Eingabemethode -------

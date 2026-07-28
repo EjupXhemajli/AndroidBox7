@@ -43,7 +43,12 @@ fun AppNavHost(
         modifier = modifier,
     ) {
         composable("home") { PlaceholderScreen("Startseite") }
-        composable("live") { ChannelListScreen() }
+        composable("live") {
+            ChannelListScreen(onPlaybackStarted = { navController.navigate("player") })
+        }
+        composable("player") {
+            PlayerScreen(onClose = { navController.popBackStack() })
+        }
         composable("sources") { SourcesScreen() }
         composable("settings") { DeviceInfoScreen(state, activeInput, resolvedMode, actions) }
     }

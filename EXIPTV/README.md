@@ -4,7 +4,7 @@ Nativer Android-IPTV-Player (Kotlin, Jetpack Compose, spaeter Media3) mit
 automatischer Geraeteerkennung und adaptiver Bedienung fuer Smartphone, Tablet,
 Android TV, Google TV, Fire TV, TV-Boxen und Chromebooks.
 
-**Projektstand: Phase 2** -- kompilierbares Multi-Modul-Grundgeruest mit dem
+**Projektstand: Phase 3** -- kompilierbares Multi-Modul-Grundgeruest mit dem
 Schwerpunkt aus Kapitel 5 des Master-Prompts (Geraeteerkennung und adaptive Shells).
 
 ## Enthalten (Phase 1)
@@ -76,9 +76,28 @@ docs                 Architekturentscheidungen (ADR)
 - Die EPG-URL (url-tvg bzw. xmltv.php) wird bereits je Quelle gespeichert und
   in Phase 4 (EPG) ausgewertet.
 
+## Enthalten (Phase 3)
+
+- `core:player`: Media3 1.5.1 mit Singleton-`PlayerController` -- der laufende
+  Stream ueberlebt Navigations-, Eingabe- und Konfigurationswechsel
+  (Akzeptanzkriterien 6-8 der Geraeteanpassung). HTTP-Quelle mit User-Agent,
+  Timeouts und protokolluebergreifenden Redirects.
+- Streamformat-Erkennung als reine JVM-Logik (`StreamFormatDetector`, 6 Tests):
+  HLS (.m3u8), DASH (.mpd), RTSP (mit klarer Fehlermeldung), sonst
+  progressiv (deckt Xtream-.ts ab). MIME-Type wird explizit gesetzt,
+  damit ExoPlayer nicht raten muss.
+- Vollbild-Player: Sendername-Overlay, Puffer-Anzeige, deutsche Fehlermeldungen
+  nach Fehlerklasse (Netz, HTTP, Format, Decoder, Live-Fenster) mit
+  "Erneut versuchen". Zurueck stoppt und fuehrt zur Liste.
+- Zapping: Ein Senderklick startet die ganze Gruppe als Playlist --
+  Vor/Zurueck in der Playersteuerung wechseln den Sender.
+- Eingebauter, D-Pad-bedienbarer Dateibrowser fuer Fire TV und Boxen ohne
+  Systemdateiauswahl (Laufzeitberechtigung bis API 32), zusaetzlich zur SAF-Auswahl.
+- Player wird nur beim echten Beenden der App freigegeben (isFinishing),
+  nicht bei Konfigurationswechseln.
+
 ## Naechste Phasen (Master-Plan)
 
-- Phase 3: Basisplayer (Media3, Streamerkennung, Fehlerbehandlung),
-  eigener Dateibrowser fuer TV-Geraete ohne Systemdateiauswahl
-- Phase 4: Live-TV, EPG, TV-Feinschliff mit Compose for TV (bereits gepinnt)
+- Phase 4: Live-TV-Feinschliff (Mini-EPG, Senderliste im Player, Zifferwahl),
+  XMLTV-EPG, Compose for TV (tv-material bereits gepinnt)
 - Phase 5 ff.: Stabilisierung, VOD, Timeshift/DVR, Sicherheit, Release

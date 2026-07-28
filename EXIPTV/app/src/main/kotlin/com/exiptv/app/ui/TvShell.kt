@@ -55,6 +55,13 @@ fun TvShell(
     actions: ShellActions,
 ) {
     var selected by rememberSaveable { mutableStateOf(TvDestination.HOME) }
+    var playerVisible by rememberSaveable { mutableStateOf(false) }
+
+    // Vollbild-Player: eigener Zustand, Zurueck wird im PlayerScreen behandelt.
+    if (playerVisible) {
+        PlayerScreen(onClose = { playerVisible = false })
+        return
+    }
 
     BackHandler(enabled = selected != TvDestination.HOME) {
         selected = TvDestination.HOME
@@ -95,7 +102,7 @@ fun TvShell(
         ) {
             when (selected) {
                 TvDestination.LIVE ->
-                    ChannelListScreen()
+                    ChannelListScreen(onPlaybackStarted = { playerVisible = true })
 
                 TvDestination.SOURCES ->
                     SourcesScreen()

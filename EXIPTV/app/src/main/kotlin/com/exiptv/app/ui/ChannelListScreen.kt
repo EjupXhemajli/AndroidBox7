@@ -27,17 +27,22 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.exiptv.app.LiveViewModel
+import com.exiptv.app.PlaybackViewModel
 import com.exiptv.core.data.ChannelEntity
 import com.exiptv.core.designsystem.ExColors
 
 /**
  * Senderliste nach Gruppen. Per Touch UND D-Pad bedienbar
- * (Fokusrahmen wie in der TV-Navigation). Die Wiedergabe folgt in Phase 3.
+ * (Fokusrahmen wie in der TV-Navigation). Ein Klick startet die Wiedergabe
+ * mit der Gruppe als Zapping-Kontext und oeffnet den Player.
  */
 @Composable
-fun ChannelListScreen(viewModel: LiveViewModel = hiltViewModel()) {
+fun ChannelListScreen(
+    onPlaybackStarted: () -> Unit,
+    viewModel: LiveViewModel = hiltViewModel(),
+    playbackViewModel: PlaybackViewModel = hiltViewModel(),
+) {
     val groups by viewModel.groups.collectAsStateWithLifecycle()
-    var selectedName by remember { mutableStateOf<String?>(null) }
 
     if (groups.isEmpty()) {
         PlaceholderScreen("Noch keine Sender vorhanden.\nBitte zuerst unter \"Quellen\" eine Playlist importieren.")
@@ -45,13 +50,6 @@ fun ChannelListScreen(viewModel: LiveViewModel = hiltViewModel()) {
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        selectedName?.let { name ->
-            Text(
-                text = "Ausgewaehlt: $name (Wiedergabe folgt in Phase 3)",
-                color = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-            )
-        }
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -66,7 +64,16 @@ fun ChannelListScreen(viewModel: LiveViewModel = hiltViewModel()) {
                     )
                 }
                 items(group.channels, key = { it.id }) { channel ->
-                    ChannelRow(channel = channel, onClick = { selectedName = channel.name })
+                    ChannelRow(
+                        channel = channel,
+                        onClick = {
+                            playbackViewModel.playFrom(
+                                channels = group.channels,
+                                startIndex = group.channels.indexOf(channel),
+                            )
+                            onPlaybackStarted()
+                        },
+                    )
                 }
             }
         }

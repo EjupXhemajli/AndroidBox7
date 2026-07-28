@@ -71,9 +71,12 @@ class SourceRepository @Inject constructor(
         id
     }
 
-    /** Erwartet eine SAF-Dokument-URI, fuer die bereits eine dauerhafte Berechtigung uebernommen wurde. */
-    suspend fun addFileSource(name: String, documentUri: String): Long =
-        sourceDao.insert(SourceEntity(name = name, type = SourceType.M3U_FILE, location = documentUri))
+    /**
+     * Erwartet eine SAF-Dokument-URI (mit uebernommener dauerhafter Berechtigung)
+     * ODER einen absoluten Dateipfad aus dem eingebauten TV-Dateibrowser.
+     */
+    suspend fun addFileSource(name: String, uriOrPath: String): Long =
+        sourceDao.insert(SourceEntity(name = name, type = SourceType.M3U_FILE, location = uriOrPath))
 
     suspend fun deleteSource(id: Long) = withContext(Dispatchers.IO) {
         textFile(id).delete()
@@ -141,8 +144,15 @@ class SourceRepository @Inject constructor(
         return file.readText()
     }
 
-    private fun readDocument(uriString: String): String {
-        val uri = Uri.parse(uriString)
+    private fun readDocument(uriOrPath: String): String {
+        // Absoluter Pfad aus dem eingebauten TV-Dateibrowser
+        if (uriOrPath.startsWith("/")) {
+            val file = File(uriOrPath)
+            if (!file.canRead()) throw IOException("Datei nicht lesbar: $uriOrPath")
+            return file.readText()
+        }
+        // SAF-Dokument-URI
+        val uri = Uri.parse(uriOrPath)
         val stream = context.contentResolver.openInputStream(uri)
             ?: throw IOException("Datei konnte nicht geoeffnet werden (Berechtigung entzogen?)")
         return stream.use { it.readBytes().toString(Charsets.UTF_8) }

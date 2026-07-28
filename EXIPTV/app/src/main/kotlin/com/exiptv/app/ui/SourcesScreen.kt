@@ -159,6 +159,7 @@ private fun AddSourceSection(viewModel: SourcesViewModel, busy: Boolean) {
     var user by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
     var text by rememberSaveable { mutableStateOf("") }
+    var showBrowser by rememberSaveable { mutableStateOf(false) }
 
     val context = LocalContext.current
     val filePicker = rememberLauncherForActivityResult(
@@ -262,15 +263,30 @@ private fun AddSourceSection(viewModel: SourcesViewModel, busy: Boolean) {
 
                 AddMode.FILE -> {
                     Text(
-                        text = "Waehlt eine .m3u/.m3u8-Datei ueber die Systemdateiauswahl. " +
-                            "Ein eigener Dateibrowser fuer TV-Geraete ohne Dateiauswahl folgt in Phase 3.",
+                        text = "Systemdateiauswahl (empfohlen) oder eingebauter Browser " +
+                            "fuer TV-Geraete ohne eigene Dateiauswahl.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    OutlinedButton(
-                        onClick = { filePicker.launch(arrayOf("*/*")) },
-                        enabled = !busy,
-                    ) { Text("Datei auswaehlen") }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(
+                            onClick = { filePicker.launch(arrayOf("*/*")) },
+                            enabled = !busy,
+                        ) { Text("Datei auswaehlen") }
+                        OutlinedButton(
+                            onClick = { showBrowser = true },
+                            enabled = !busy,
+                        ) { Text("Geraetespeicher durchsuchen") }
+                    }
+                    if (showBrowser) {
+                        FileBrowserDialog(
+                            onPick = { path ->
+                                showBrowser = false
+                                viewModel.addFile(name, path)
+                            },
+                            onDismiss = { showBrowser = false },
+                        )
+                    }
                 }
             }
         }
